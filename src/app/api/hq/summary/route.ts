@@ -85,20 +85,25 @@ export async function GET(request: Request) {
     const signupFromMs = todayStart - 13 * DAY_MS;
     const signupMap = new Map<string, number>();
     for (let i = 0; i < 14; i++) signupMap.set(kstKey(signupFromMs + i * DAY_MS), 0);
+    // 날짜별 종류(회원 구성의 key 와 같다) — 통합 관리자가 막대를 종류별 색으로 쌓아 그린다
+    const SIGNUP_TYPES = ["artist", "organization"] as const;
+    const byTypeMap = new Map<string, Record<string, number>>([...signupMap.keys()].map((k) => [k, Object.fromEntries(SIGNUP_TYPES.map((t) => [t, 0]))]));
     const { data: signupRows } = await admin
       .from("profiles")
-      .select("created_at")
+      .select("created_at, role")
       .neq("status", "deleted")
       .gte("created_at", new Date(signupFromMs).toISOString())
       .limit(5000);
-    for (const r of (signupRows || []) as { created_at: string }[]) {
+    for (const r of (signupRows || []) as { created_at: string; role: string | null }[]) {
       const s = r.created_at.trim();
       const d = new Date(/(?:[Zz]|[+-]\d{2}(?::?\d{2})?)$/.test(s) ? s : `${s}Z`);
       if (Number.isNaN(d.getTime())) continue;
       const k = kstKey(d.getTime());
       if (signupMap.has(k)) signupMap.set(k, (signupMap.get(k) || 0) + 1);
+      const bt = byTypeMap.get(k);
+      if (bt && r.role && r.role in bt) bt[r.role] += 1;
     }
-    const signupDays = [...signupMap.entries()].map(([date, c]) => ({ date, count: c }));
+    const signupDays = [...signupMap.entries()].map(([date, c]) => ({ date, count: c, byType: byTypeMap.get(date) }));
 
     // 3-2) 회원 구성 — 예술가 · 기관 + 인증 기관
     const roleCount = (role: string) =>
