@@ -114,6 +114,28 @@ export async function GET(request: Request) {
       count(admin.from("org_profiles").select("user_id", { count: "exact", head: true }).eq("is_verified", true)),
     ]);
 
+    // 3-3) 공고 — 기관 직접 등록(org_postings) · 수집(crawled_postings). 모집중은 관리자 대시보드와 같은 조건.
+    //      새 공고는 등록 시각(created_at) 기준 KST 하루씩, 최근 7일.
+    const orgBase = () => admin.from("org_postings").select("id", { count: "exact", head: true }).is("deleted_at", null);
+    const crawledBase = () => admin.from("crawled_postings").select("id", { count: "exact", head: true });
+    const postingDays = Array.from({ length: 7 }, (_, i) => kstKey(todayStart + (i - 6) * DAY_MS));
+    const [orgOpen, crawledOpen, newByDay] = await Promise.all([
+      count(orgBase().eq("status", "open")),
+      count(crawledBase().eq("status", "open")),
+      Promise.all(
+        postingDays.map(async (day) => {
+          const from = new Date(kstDayStart(day)).toISOString();
+          const to = new Date(kstDayStart(day) + DAY_MS).toISOString();
+          const [o, c] = await Promise.all([
+            count(orgBase().gte("created_at", from).lt("created_at", to)),
+            count(crawledBase().gte("created_at", from).lt("created_at", to)),
+          ]);
+          return { date: day, org: o, crawled: c };
+        }),
+      ),
+    ]);
+    const postingToday = newByDay[6];
+
     // 4) 로그 — 오늘 관리자 작업 건수
     const adminActions = await count(
       admin.from("admin_logs").select("id", { count: "exact", head: true }).gte("created_at", new Date(todayStart).toISOString()),
@@ -136,6 +158,16 @@ export async function GET(request: Request) {
           extra: [{ label: "인증 기관", value: `${verifiedOrgs} / ${organizations}`, href: "/admin/orgs?show=all" }],
         },
         logs: { adminActionsToday: adminActions },
+        postings: {
+          today: postingToday.org + postingToday.crawled,
+          open: orgOpen + crawledOpen,
+          items: [
+            { key: "org", label: "기관 직접", today: postingToday.org, open: orgOpen, href: "/admin/postings" },
+            { key: "crawled", label: "수집", today: postingToday.crawled, open: crawledOpen, href: "/admin/crawled" },
+          ],
+          days: newByDay.map((d) => ({ date: d.date, count: d.org + d.crawled })),
+          href: "/admin/postings",
+        },
       },
       { headers: noStore },
     );
