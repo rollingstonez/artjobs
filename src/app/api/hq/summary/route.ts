@@ -115,26 +115,40 @@ export async function GET(request: Request) {
     ]);
 
     // 3-3) 공고 — 기관 직접 등록(org_postings) · 수집(crawled_postings). 모집중은 관리자 대시보드와 같은 조건.
-    //      새 공고는 등록 시각(created_at) 기준 KST 하루씩, 최근 7일.
+    //      최근 14일, KST. 새 공고는 등록 시각(created_at) 기준.
+    //      openDays — 그날 모집 중이던 공고 수. 날짜를 기록해 둔 표가 없어 거꾸로 센다:
+    //        수집 공고 = 그날까지 등록됐고 (지금도 모집중이거나, 크롤러가 그날 이후에도 확인함 last_seen_at)
+    //        기관 공고 = 그날까지 등록됐고 (지금도 모집중이거나, 마감 처리됐지만 마감일이 그날 이후)
+    //      오늘 칸만 지금 실제 숫자(관리자 대시보드의 «모집중»과 같다).
     const orgBase = () => admin.from("org_postings").select("id", { count: "exact", head: true }).is("deleted_at", null);
     const crawledBase = () => admin.from("crawled_postings").select("id", { count: "exact", head: true });
-    const postingDays = Array.from({ length: 7 }, (_, i) => kstKey(todayStart + (i - 6) * DAY_MS));
-    const [orgOpen, crawledOpen, newByDay] = await Promise.all([
+    const postingDays = Array.from({ length: 14 }, (_, i) => kstKey(todayStart + (i - 13) * DAY_MS));
+    const dayStartIso = (day: string) => new Date(kstDayStart(day)).toISOString();
+    const dayEndIso = (day: string) => new Date(kstDayStart(day) + DAY_MS).toISOString();
+    const [orgOpen, crawledOpen, newByDay, openPast] = await Promise.all([
       count(orgBase().eq("status", "open")),
       count(crawledBase().eq("status", "open")),
       Promise.all(
         postingDays.map(async (day) => {
-          const from = new Date(kstDayStart(day)).toISOString();
-          const to = new Date(kstDayStart(day) + DAY_MS).toISOString();
           const [o, c] = await Promise.all([
-            count(orgBase().gte("created_at", from).lt("created_at", to)),
-            count(crawledBase().gte("created_at", from).lt("created_at", to)),
+            count(orgBase().gte("created_at", dayStartIso(day)).lt("created_at", dayEndIso(day))),
+            count(crawledBase().gte("created_at", dayStartIso(day)).lt("created_at", dayEndIso(day))),
           ]);
           return { date: day, org: o, crawled: c };
         }),
       ),
+      Promise.all(
+        postingDays.slice(0, -1).map(async (day) => {
+          const [o, c] = await Promise.all([
+            count(orgBase().lt("created_at", dayEndIso(day)).or(`status.eq.open,and(status.eq.closed,apply_end.gte.${day})`)),
+            count(crawledBase().lt("created_at", dayEndIso(day)).or(`status.eq.open,last_seen_at.gte.${dayStartIso(day)}`)),
+          ]);
+          return { date: day, count: o + c };
+        }),
+      ),
     ]);
-    const postingToday = newByDay[6];
+    const postingToday = newByDay[13];
+    const openDays = [...openPast, { date: postingDays[13], count: orgOpen + crawledOpen }];
 
     // 4) 로그 — 오늘 관리자 작업 건수
     const adminActions = await count(
@@ -166,6 +180,7 @@ export async function GET(request: Request) {
             { key: "crawled", label: "수집", today: postingToday.crawled, open: crawledOpen, href: "/admin/crawled" },
           ],
           days: newByDay.map((d) => ({ date: d.date, count: d.org + d.crawled })),
+          openDays,
           href: "/admin/postings",
         },
       },
