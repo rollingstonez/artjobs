@@ -71,8 +71,12 @@ jobs:
       - name: 아트모아 (artmore)
         if: always() && (inputs.source == '' || inputs.source == 'artmore')
         run: python scripts/crawler/crawl_artmore.py $DRY
+      # continue-on-error: culture.seoul.go.kr(.go.kr)도 GitHub 러너(해외 IP)에서 접속이 막히는 날이
+      # 있다(2026-11-26 #93: 세 번 모두 ConnectTimeout). 사이트·코드 문제가 아니라 접속 경로 문제라
+      # 그날 하루 수집 전체를 빨간불로 만들지 않도록 나라일터처럼 이 단계만 실패를 넘긴다.
       - name: 서울문화포털 (seoul_culture)
         if: always() && (inputs.source == '' || inputs.source == 'seoul_culture')
+        continue-on-error: true
         run: python scripts/crawler/crawl_seoul_culture.py $DRY
       # 나라일터는 공직 전체 공고가 올라오는 큰 창구라 예술 낱말로 걸러서 가져온다.
       # 파서를 실측으로 확정하기 전까지 crawl_gojobs.py 의 PARSER_READY=False → 실제 적재는 스스로 막는다.
