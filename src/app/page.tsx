@@ -73,7 +73,6 @@ export default async function HomePage() {
   return (
     <main className="mx-auto w-full max-w-5xl px-4 pb-16 md:px-6">
       {popups.length > 0 && <PopupModal popups={popups} />}
-      <FeaturedPostings postings={featured} near={location} savedIds={savedIds} loggedIn={loggedIn} className="pt-6" />
       <section className="grid items-start gap-8 py-12 md:grid-cols-2 md:gap-10 md:py-20">
         <div className="min-w-0">
           <p className="text-sm font-semibold text-stone-500">순수예술 구인구직</p>
@@ -146,6 +145,9 @@ export default async function HomePage() {
           ))}
         </ul>
       </section>
+
+      {/* 인증 기관 직접 공고 고정 자리 — 채용공고 목록 바로 위. */}
+      <FeaturedPostings postings={featured} near={location} savedIds={savedIds} loggedIn={loggedIn} className="mt-12" />
 
       <section className="mt-12">
         <div className="flex items-baseline justify-between">
