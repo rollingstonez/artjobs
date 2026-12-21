@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireUser } from "@/lib/auth";
+import { alertAdmin } from "@/lib/email/adminAlert";
 import { REGION_CENTERS } from "@/lib/location";
 import { getPosting, splitPostingId } from "@/lib/postings";
 import { createClient } from "@/lib/supabase/server";
@@ -176,6 +177,7 @@ export async function createOrgPosting(_p: ActionResult | null, fd: FormData): P
     .select("id")
     .single();
   if (error) return { ok: false, error: error.message };
+  if (patch.status === "open") alertAdmin({ title: "새 기관 공고", detail: `${patch.organization} · ${patch.title}`, path: "/admin/postings" });
   revalidatePath("/jobs");
   revalidatePath("/auditions");
   revalidatePath("/rentals");
@@ -194,8 +196,11 @@ export async function updateOrgPosting(_p: ActionResult | null, fd: FormData): P
   if (!patch.region) return { ok: false, error: "지역을 골라주세요." };
   const contact = postingContactError(patch);
   if (contact) return { ok: false, error: contact };
+  const { data: before } = await supabase.from("org_postings").select("status").eq("id", id).eq("org_user_id", me.id).maybeSingle();
   const { error } = await supabase.from("org_postings").update(patch).eq("id", id).eq("org_user_id", me.id);
   if (error) return { ok: false, error: error.message };
+  // 임시저장이던 공고를 게시한 경우도 새 공고다.
+  if (before?.status === "draft" && patch.status === "open") alertAdmin({ title: "새 기관 공고", detail: `${patch.organization} · ${patch.title}`, path: "/admin/postings" });
   revalidatePath("/jobs");
   revalidatePath("/auditions");
   revalidatePath("/rentals");

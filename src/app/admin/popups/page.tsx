@@ -52,7 +52,7 @@ export default async function AdminPopupsPage({ searchParams }: PageProps<"/admi
         action={editing ? <Link href="/admin/popups" className={btn.secondary}>새로 만들기로</Link> : undefined}
       >
         <form action={savePopup.bind(null, editing?.id ?? null)} className="space-y-4">
-          <div className="grid gap-4 sm:grid-cols-[1fr_10rem]">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-[1fr_10rem]">
             <Field label="제목" hint="이미지만 넣어도 제목은 필요합니다(화면 읽기 도구가 읽습니다).">
               <input name="title" required minLength={2} maxLength={120} defaultValue={editing?.title ?? ""} className={inputClass} />
             </Field>
@@ -65,7 +65,7 @@ export default async function AdminPopupsPage({ searchParams }: PageProps<"/admi
           <Field label="본문 (선택)" hint="빈 줄로 문단을 나눕니다.">
             <textarea name="body" rows={4} defaultValue={editing?.body ?? ""} className={textareaClass} />
           </Field>
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <Field label="이미지 주소 (선택)" hint="http:// 또는 https:// 로 시작하는 주소. 넣으면 이미지가 위에 크게 들어갑니다.">
               <input name="image_url" type="url" defaultValue={editing?.image_url ?? ""} placeholder="https://..." className={inputClass} />
             </Field>
@@ -73,7 +73,7 @@ export default async function AdminPopupsPage({ searchParams }: PageProps<"/admi
               <input name="link_url" defaultValue={editing?.link_url ?? ""} placeholder="/notices" className={inputClass} />
             </Field>
           </div>
-          <div className="grid gap-4 sm:grid-cols-3">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
             <Field label="노출 시작 (선택)" hint="비우면 바로 시작">
               <input name="starts_at" type="datetime-local" defaultValue={toDatetimeLocalKst(editing?.starts_at)} className={inputClass} />
             </Field>

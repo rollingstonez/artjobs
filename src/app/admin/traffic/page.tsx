@@ -104,7 +104,7 @@ export default async function AdminTrafficPage({ searchParams }: PageProps<"/adm
           )}
 
           {/* 언제 들어오나 */}
-          <div className="grid gap-4 lg:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
             <Card title="일별 방문 추이" sub={`최근 ${days}일`}>
               <DailyVisits data={t} />
               <div className="mt-3"><NewReturningStrip data={t} /></div>
@@ -121,7 +121,7 @@ export default async function AdminTrafficPage({ searchParams }: PageProps<"/adm
 
           {/* 어디서 오나 */}
           <h2 className="text-sm font-bold text-stone-700">어디서 오나</h2>
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <Card title="유입 경로" sub="utm_source → 이전 페이지 도메인 → 직접"><BarList items={toList(t.sources, sourceLabel)} unit="회" /></Card>
             <Card title="기기"><BarList items={toList(t.devices, (k) => DEVICE_LABEL[k] ?? k)} tone="bg-emerald-600" unit="회" /></Card>
             <Card title="브라우저" sub="인앱 = 카톡·인스타 링크로 들어옴"><BarList items={toList(t.browsers, (k) => BROWSER_LABEL[k] ?? k)} tone="bg-amber-500" unit="회" /></Card>
@@ -133,7 +133,7 @@ export default async function AdminTrafficPage({ searchParams }: PageProps<"/adm
 
           {/* 가입 귀속 */}
           <h2 className="text-sm font-bold text-stone-700">가입은 어디서 오나 (첫 유입 기준)</h2>
-          <div className="grid gap-4 lg:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
             <Card title={`최근 ${days}일 가입 · 유입원별`} sub="가입한 사람이 처음 아트잡스에 온 경로">
               {t.signup_period.length === 0 ? <p className="text-sm text-stone-500">기간 내 가입 없음</p> : <BarList items={toList(t.signup_period, sourceLabel)} tone="bg-indigo-500" unit="명" />}
             </Card>
@@ -182,7 +182,7 @@ export default async function AdminTrafficPage({ searchParams }: PageProps<"/adm
             )}
             <details className="mt-3 rounded-xl border border-stone-200 bg-stone-50 p-3">
               <summary className="cursor-pointer text-xs font-bold text-stone-700">＋ 링크 만들기 / 수정 (같은 코드를 적으면 수정)</summary>
-              <form action={saveChannel} className="mt-2 grid gap-2 sm:grid-cols-3">
+              <form action={saveChannel} className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-3">
                 <input name="code" required pattern="[a-z0-9]{2,12}" placeholder="코드 (영문 소문자·숫자 2~12자, 예: gugak1)" className="h-9 rounded-lg border border-stone-300 bg-white px-2 text-xs" />
                 <input name="name" required maxLength={80} placeholder="채널 이름 (예: 국악과 동문 카톡방)" className="h-9 rounded-lg border border-stone-300 bg-white px-2 text-xs" />
                 <input name="member_count" type="number" min={0} placeholder="인원(선택)" className="h-9 rounded-lg border border-stone-300 bg-white px-2 text-xs" />

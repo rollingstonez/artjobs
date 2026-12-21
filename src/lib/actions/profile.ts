@@ -1,5 +1,6 @@
 "use server";
 // 프로필 저장 (예술가 · 기관) 과 알림 설정.
+import { alertAdmin } from "@/lib/email/adminAlert";
 import { revalidatePath } from "next/cache";
 import { requireUser } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
@@ -155,6 +156,7 @@ export async function submitOrgVerification(_p: ActionResult | null, fd: FormDat
     doc_name: strOrNull(fd, "doc_name")?.slice(0, 200) ?? null,
   });
   if (error) return { ok: false, error: error.message };
+  alertAdmin({ title: "기관 인증 요청", detail: me.org?.org_name ?? me.profile.display_name, path: "/admin/orgs?show=pending" });
   // 예전 파일은 지운다(실패해도 제출은 된 것).
   if (prev?.doc_path && prev.doc_path !== docPath) await supabase.storage.from("org-docs").remove([prev.doc_path]);
   revalidatePath("/me");

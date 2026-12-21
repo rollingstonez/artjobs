@@ -32,12 +32,15 @@ export default function PostingCard({
   near = null,
   savedIds,
   loggedIn = false,
+  featured = false,
 }: {
   posting: Posting;
   near?: UserLocation | null;
   /** 로그인 사용자가 저장한 공고 id 목록. 주면 저장 버튼이 보인다. */
   savedIds?: string[];
   loggedIn?: boolean;
+  /** 상단 고정 카드(인증 기관 직접 공고) — 흐르는 금빛 테두리로 감싼다. */
+  featured?: boolean;
 }) {
   const deadline = getDeadline(posting.applyEnd);
   const nearLabel = near ? nearnessLabel(posting, near) : null;
@@ -54,13 +57,17 @@ export default function PostingCard({
     : null;
   const href = postingHref(posting);
 
-  return (
+  const card = (
     <Link
       href={href}
       prefetch={false}
-      className={`block w-full min-w-0 rounded-2xl border border-stone-200 bg-white p-4 shadow-sm transition hover:border-stone-400 ${
-        isExpired ? "opacity-60" : ""
-      }`}
+      className={
+        featured
+          ? "block h-full w-full min-w-0 rounded-[13px] bg-gradient-to-b from-[#fffcf2] to-white to-55% p-4"
+          : `block w-full min-w-0 rounded-2xl border border-stone-200 bg-white p-4 shadow-sm transition hover:border-stone-400 ${
+              isExpired ? "opacity-60" : ""
+            }`
+      }
     >
       <div className="flex min-w-0 items-center gap-1.5">
         {posting.region && (
@@ -78,7 +85,7 @@ export default function PostingCard({
           {posting.organization ?? "기관명 미기재"}
         </h2>
         {posting.orgVerified && (
-          <span title="아트잡스가 확인한 기관" className="shrink-0 rounded-full bg-emerald-50 px-1.5 py-0.5 text-[10px] font-bold text-emerald-700">✓ 인증</span>
+          <span title="아트잡스가 확인한 기관" className="shrink-0 rounded-full bg-emerald-50 px-1.5 py-0.5 text-[10px] font-bold text-emerald-700">{featured ? "✓ 인증됨" : "✓ 인증"}</span>
         )}
         {field && (
           <span
@@ -145,4 +152,7 @@ export default function PostingCard({
       </div>
     </Link>
   );
+
+  if (!featured) return card;
+  return <div className="artjobs-featured-frame min-w-0 rounded-2xl p-[3px]">{card}</div>;
 }

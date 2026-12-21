@@ -2,8 +2,10 @@
 import Link from "next/link";
 import ApplyForm from "@/components/ApplyForm";
 import SaveButton from "@/components/SaveButton";
+import ViewCounter from "@/components/ViewCounter";
 import { startConversation } from "@/lib/actions/messages";
 import { fmtDate, getDeadline, periodText } from "@/lib/format";
+import { splitPostingId } from "@/lib/postings";
 import type { AccountRole, ApplicationStatus } from "@/types/account";
 import {
   boardLabel,
@@ -112,6 +114,8 @@ export default function PostingDetail({ p, viewer }: { p: Posting; viewer: Viewe
           ← {boardLabel(p.board)} 목록
         </Link>
       </div>
+
+      {viewer.accountsEnabled && isOrgPosting && <ViewCounter postingId={splitPostingId(p.id).rawId} />}
 
       <article className="rounded-2xl border border-stone-200 bg-white p-5 md:p-8">
         <div className="flex flex-wrap items-center gap-1.5">

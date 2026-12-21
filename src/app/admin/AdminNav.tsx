@@ -23,7 +23,7 @@ export default function AdminNav({ badges }: { badges: AdminBadges | null }) {
   );
 
   return (
-    <nav>
+    <nav className="min-w-0">
       {/* 모바일: 가로 스크롤 한 줄 */}
       <ul className="-mx-4 flex gap-1 overflow-x-auto px-4 pb-1 md:hidden [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         <li className="shrink-0">{item("/admin", "현황", "🏠", 0)}</li>

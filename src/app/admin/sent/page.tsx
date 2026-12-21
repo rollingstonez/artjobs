@@ -61,7 +61,7 @@ export default async function AdminSentPage({ searchParams }: PageProps<"/admin/
       {to ? (
         <div className="rounded-2xl border border-stone-200 bg-white p-4">
           <p className="text-sm font-bold">✉️ {names.get(to)?.display_name ?? "회원"} 님에게 알림 보내기</p>
-          <form action={sendAdminNotification.bind(null, to)} className="mt-2 grid gap-2 sm:grid-cols-2">
+          <form action={sendAdminNotification.bind(null, to)} className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2">
             <input type="hidden" name="return_to" value="/admin/sent" />
             <input name="title" required minLength={2} maxLength={80} placeholder="제목" className="h-9 rounded-lg border border-stone-300 px-2 text-xs sm:col-span-2" />
             <textarea name="body" rows={3} maxLength={500} placeholder="내용 — 존댓말로, 무엇을 어떻게 하면 되는지만" className="rounded-lg border border-stone-300 px-2 py-1.5 text-xs sm:col-span-2" />

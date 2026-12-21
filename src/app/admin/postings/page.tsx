@@ -1,11 +1,12 @@
 import Link from "next/link";
-import { Badge, Chip, ChipDivider, ChipRow, Empty, PageHeader, Stat, btn } from "@/components/admin/ui";
-import { sp } from "@/lib/admin/queries";
+import { Badge, Chip, ChipDivider, ChipRow, Empty, PageHeader, Stat, ToneBadge, UserLink, btn } from "@/components/admin/ui";
+import { nameMap, sp } from "@/lib/admin/queries";
 import { adminClosePosting, adminDeletePosting, adminRestorePosting } from "@/lib/actions/admin";
 import { requireAdmin } from "@/lib/auth";
-import { fmtDate, timeAgo } from "@/lib/format";
+import { fmtDate, fmtDateTime, timeAgo } from "@/lib/format";
 import { todayStr } from "@/lib/living";
 import { createClient } from "@/lib/supabase/server";
+import { APPLICATION_STATUS, stageTone, type Application } from "@/types/account";
 import { BOARDS, boardLabel, employmentLabel, fieldLabel, postingHref } from "@/types/job";
 
 type Row = {
@@ -39,10 +40,12 @@ export default async function AdminPostingsPage({ searchParams }: PageProps<"/ad
   ]);
   const rows = (data ?? []) as Row[];
   const ids = rows.map((r) => r.id);
-  const { data: apps } = ids.length
-    ? await supabase.from("applications").select("posting_id").eq("posting_source", "org").in("posting_id", ids).neq("status", "withdrawn")
+  // 누가 지원했는지까지 보여준다. 지원 메시지·프로필 사본은 기관과 지원자만 보므로 여기서는 읽지 않는다.
+  const { data: appRows } = ids.length
+    ? await supabase.from("applications").select("id, posting_id, artist_user_id, status, created_at").eq("posting_source", "org").in("posting_id", ids).neq("status", "withdrawn").order("created_at", { ascending: false })
     : { data: [] };
-  const appCount = (id: string) => (apps ?? []).filter((a) => a.posting_id === id).length;
+  const apps = (appRows ?? []) as Pick<Application, "id" | "posting_id" | "artist_user_id" | "status" | "created_at">[];
+  const names = await nameMap(supabase, apps.map((a) => a.artist_user_id));
   const href = (patch: Record<string, string>) => {
     const usp = new URLSearchParams({ show, ...(board ? { board } : {}), ...(q ? { q } : {}), ...patch });
     for (const [k, v] of Object.entries(patch)) if (!v) usp.delete(k);
@@ -87,14 +90,15 @@ export default async function AdminPostingsPage({ searchParams }: PageProps<"/ad
         <ul className="divide-y divide-stone-100 rounded-2xl border border-stone-200 bg-white">
           {rows.map((p) => {
             const overdue = p.status === "open" && !p.deleted_at && p.apply_end && p.apply_end < today;
+            const applicants = apps.filter((a) => a.posting_id === p.id);
             return (
               <li key={p.id} className="flex flex-wrap items-center gap-3 px-4 py-3 text-sm">
-                <div className="min-w-0 flex-1">
+                <div className="min-w-0 basis-full sm:flex-1 sm:basis-0">
                   <Link href={postingHref(p, { prefix: "org:" })} className="block truncate font-semibold hover:underline">{p.title}</Link>
                   <p className="text-xs text-stone-500">
                     <Link href={`/admin/users/${p.org_user_id}`} className="font-semibold text-stone-700 hover:underline">{p.organization}</Link>
                     {p.org_verified && <span className="ml-1 text-emerald-700">✓</span>}
-                    {" · "}{boardLabel(p.board)} · {fieldLabel(p.field) ?? "분야 미정"} · {employmentLabel(p.employment_type) ?? "고용형태 미정"} · {p.region ?? "지역 미정"} · {p.apply_end ? `~${fmtDate(p.apply_end)}` : "상시"} · 등록 {timeAgo(p.created_at)} · 조회 {p.view_count} · 지원 {appCount(p.id)}
+                    {" · "}{boardLabel(p.board)} · {fieldLabel(p.field) ?? "분야 미정"} · {employmentLabel(p.employment_type) ?? "고용형태 미정"} · {p.region ?? "지역 미정"} · {p.apply_end ? `~${fmtDate(p.apply_end)}` : "상시"} · 등록 {timeAgo(p.created_at)} · 조회 {p.view_count} · 지원 {applicants.length}
                   </p>
                 </div>
                 {p.deleted_at ? <Badge tone="red">내림</Badge> : overdue ? <Badge tone="amber">마감일 지남</Badge> : p.status === "open" ? <Badge tone="green">모집중</Badge> : p.status === "closed" ? <Badge>마감</Badge> : <Badge tone="stone">임시저장</Badge>}
@@ -103,6 +107,23 @@ export default async function AdminPostingsPage({ searchParams }: PageProps<"/ad
                   {!p.deleted_at && <form action={adminDeletePosting.bind(null, p.id)}><button className={btn.danger}>내리기</button></form>}
                   {p.deleted_at && <form action={adminRestorePosting.bind(null, p.id)}><button className={btn.success}>복구</button></form>}
                 </div>
+                {applicants.length > 0 && (
+                  <details open={applicants.length <= 5} className="w-full rounded-xl bg-stone-50 px-3 py-2">
+                    <summary className="cursor-pointer text-xs font-bold text-stone-700">지원자 {applicants.length}명</summary>
+                    <ul className="mt-1.5 space-y-1">
+                      {applicants.map((a) => {
+                        const artist = names.get(a.artist_user_id);
+                        return (
+                          <li key={a.id} className="flex flex-wrap items-center gap-2 text-xs">
+                            <UserLink id={a.artist_user_id} name={artist?.display_name} status={artist?.status} />
+                            <ToneBadge tone={stageTone(a.status)}>{APPLICATION_STATUS[a.status]}</ToneBadge>
+                            <span className="text-stone-400">{fmtDateTime(a.created_at)}</span>
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  </details>
+                )}
               </li>
             );
           })}

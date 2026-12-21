@@ -125,7 +125,7 @@ export default async function AdminHome() {
       {/* ② 핵심 지표 */}
       <section>
         <h2 className="mb-2 text-sm font-bold text-stone-700">핵심 지표</h2>
-        <div className="grid gap-4 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
           <Card title="회원 가입 추이" sub={`최근 14일 · 합계 ${signup14}명`} className="lg:col-span-2" action={<Link href="/admin/stats" className="text-xs font-semibold text-stone-500 hover:text-stone-900">통계 →</Link>}>
             <StackedBars buckets={buckets} series={[{ key: "artist", label: "예술가", color: "bg-stone-900" }, { key: "org", label: "기관", color: "bg-sky-500" }]} />
           </Card>
@@ -162,7 +162,7 @@ export default async function AdminHome() {
       {/* ③ 공고 · 지원 · 소통 */}
       <section>
         <h2 className="mb-2 text-sm font-bold text-stone-700">공고 · 지원 · 소통</h2>
-        <div className="grid gap-3 sm:grid-cols-3 lg:grid-cols-6">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 lg:grid-cols-6">
           <Stat title="기관 공고(모집중)" value={orgOpen} href="/admin/postings" />
           <Stat title="수집 공고(모집중)" value={crawledOpen} href="/admin/crawled" note={crawledClosed != null ? `마감 아카이브 ${crawledClosed.toLocaleString("ko-KR")}` : undefined} />
           <Stat title="지원 전체" value={apps} href="/admin/applications" note={`최근 7일 ${apps7 ?? 0}`} />
@@ -173,7 +173,7 @@ export default async function AdminHome() {
       </section>
 
       {/* ④ 최근 7일 활동 + 수집 현황 */}
-      <div className="grid gap-4 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <Card title="최근 7일 활동" sub="얼마나 살아 있나" action={<Link href="/admin/stats" className="text-xs font-semibold text-stone-500 hover:text-stone-900">통계 전체 →</Link>}>
           {activity.error ? (
             <ErrorNote message={activity.error} missing={activity.missing} />
@@ -228,7 +228,7 @@ export default async function AdminHome() {
         {trafficRes.error ? (
           <ErrorNote message={trafficRes.error.message} missing={trafficMissing} />
         ) : traffic && Number(traffic.total_visits) > 0 ? (
-          <div className="grid gap-4 lg:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
             <div><p className="mb-1 text-xs font-bold text-stone-600">날짜 × 시간대</p><HourlyHeatmap data={traffic} maxDays={7} /></div>
             <div><p className="mb-1 text-xs font-bold text-stone-600">일별 방문</p><DailyVisits data={traffic} /></div>
           </div>

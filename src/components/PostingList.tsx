@@ -1,5 +1,6 @@
 // 채용공고·오디션·대관 게시판이 함께 쓰는 목록 화면. 게시판 종류(board)만 다르다.
 import { Suspense } from "react";
+import FeaturedPostings, { splitFeatured } from "@/components/FeaturedPostings";
 import JobsFilter from "@/components/JobsFilter";
 import NearMeBar from "@/components/NearMeBar";
 import PostingCard from "@/components/PostingCard";
@@ -59,6 +60,7 @@ export default async function PostingList({
   });
   const postings = all.filter((p) => isLivingPosting(p.applyEnd, p.createdAt));
   const closed = all.filter((p) => !isLivingPosting(p.applyEnd, p.createdAt));
+  const { featured, rest } = splitFeatured(postings);
 
   return (
     <main className="mx-auto w-full max-w-5xl px-4 pb-16 md:px-6">
@@ -86,8 +88,10 @@ export default async function PostingList({
         <JobsFilter board={board} />
       </Suspense>
 
+      <FeaturedPostings postings={featured} near={location} savedIds={savedIds} loggedIn={loggedIn} className="mt-5" />
+
       <div className="mt-5 grid gap-3 md:grid-cols-2">
-        {postings.map((p) => (
+        {rest.map((p) => (
           <PostingCard key={p.id} posting={p} near={location} savedIds={savedIds} loggedIn={loggedIn} />
         ))}
       </div>

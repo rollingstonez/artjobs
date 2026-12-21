@@ -13,7 +13,7 @@ export interface NoticeValues {
 export default function NoticeForm({ action, values, submitLabel = "저장" }: { action: (formData: FormData) => Promise<void>; values: NoticeValues; submitLabel?: string }) {
   return (
     <form action={action} className="space-y-4 rounded-2xl border border-stone-200 bg-white p-5">
-      <div className="grid gap-4 sm:grid-cols-[10rem_1fr]">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-[10rem_1fr]">
         <Field label="종류">
           <select name="kind" defaultValue={values.kind} className={inputClass}>
             {NOTICE_KIND.map((k) => <option key={k.code} value={k.code}>{k.label}</option>)}

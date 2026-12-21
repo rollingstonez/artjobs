@@ -109,7 +109,7 @@ export default async function AdminUserDetail({ params, searchParams }: PageProp
       <Flash ok={sp(s.ok) || null} err={sp(s.err) || null} />
 
       {/* 기본 정보 + 운영 조치 */}
-      <div className="grid gap-4 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
         <Card title="기본 정보" className="lg:col-span-2">
           <KVGrid>
             <KV label="이메일">{au?.email ?? "(0010 마이그레이션 후 표시)"}</KV>
@@ -183,7 +183,7 @@ export default async function AdminUserDetail({ params, searchParams }: PageProp
       </div>
 
       {/* 프로필 */}
-      <div className="grid gap-4 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <Card title={isArtist ? "예술가 프로필" : "기관 정보"} sub={completeness.missing.length ? `빠진 항목: ${completeness.missing.join(", ")}` : "모든 항목을 채웠습니다"}>
           <div className="mb-3"><Bar percent={completeness.percent} tone="bg-emerald-600" /></div>
           {isArtist ? (
@@ -261,7 +261,7 @@ export default async function AdminUserDetail({ params, searchParams }: PageProp
 
       {/* 활동 이력 */}
       {isArtist ? (
-        <div className="grid gap-4 lg:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
           <Card title={`지원 이력 · ${apps.length}건`} action={<Link href={`/admin/applications?q=${encodeURIComponent(profile.display_name)}`} className="text-xs text-stone-500 hover:text-stone-900">지원 현황에서 보기 →</Link>}>
             {apps.length === 0 ? <p className="text-sm text-stone-500">지원한 공고가 없습니다.</p> : (
               <ul className="divide-y divide-stone-100 text-sm">
@@ -306,7 +306,7 @@ export default async function AdminUserDetail({ params, searchParams }: PageProp
       )}
 
       {/* 신고 · 차단 */}
-      <div className="grid gap-4 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <Card title={`받은 신고 · ${against.length}건`} sub={by.length ? `이 회원이 한 신고 ${by.length}건` : undefined} action={<Link href="/admin/reports?show=all" className="text-xs text-stone-500 hover:text-stone-900">신고 처리 →</Link>}>
           {against.length === 0 ? <p className="text-sm text-stone-500">받은 신고가 없습니다.</p> : (
             <ul className="divide-y divide-stone-100 text-sm">
@@ -338,7 +338,7 @@ export default async function AdminUserDetail({ params, searchParams }: PageProp
       </div>
 
       {/* 운영 메모 + 로그 */}
-      <div className="grid gap-4 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <Card title={`운영 메모 · ${notes.length}건`} sub="운영자끼리만 보입니다. 회원에게는 보이지 않습니다.">
           <form action={addUserNote.bind(null, id)} className="flex gap-1">
             <input name="body" required maxLength={2000} placeholder="예: 9/12 기관 홈페이지 확인, 사업자 등록 확인 요청함" className="h-9 min-w-0 flex-1 rounded-lg border border-stone-300 px-2 text-xs" />

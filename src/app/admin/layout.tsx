@@ -35,7 +35,8 @@ export default async function AdminLayout({ children }: LayoutProps<"/admin">) {
           <form action={signOut}><button type="submit" className="underline underline-offset-2 hover:text-stone-900">로그아웃</button></form>
         </div>
       </div>
-      <div className="grid gap-6 md:grid-cols-[200px_1fr]">
+      {/* grid-cols-1 이 없으면 모바일에서 열이 가로 메뉴 전체 길이만큼 벌어져 화면이 통째로 축소된다. */}
+      <div className="grid grid-cols-1 gap-6 md:grid-cols-[200px_1fr]">
         <AdminNav badges={badges} />
         <div className="min-w-0">{children}</div>
       </div>

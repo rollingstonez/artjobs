@@ -53,7 +53,8 @@ export function StackedBars({ buckets, series, height = "h-36", emptyText = "데
                   )}
                 </div>
               </div>
-              <span className={`text-[8px] font-medium text-stone-500 ${many && i % 5 !== 0 ? "invisible" : ""}`}>{b.label}</span>
+              {/* 휴대폰 폭에서는 날짜가 두 줄로 깨지지 않게 하루 걸러 보여 준다(오늘은 항상 보임). */}
+              <span className={`whitespace-nowrap text-[8px] font-medium text-stone-500 ${many ? (i % 5 !== 0 ? "invisible" : "") : buckets.length > 10 && (buckets.length - 1 - i) % 2 !== 0 ? "invisible sm:visible" : ""}`}>{b.label}</span>
             </div>
           );
         })}
@@ -97,7 +98,7 @@ export function ColumnChart({ points, color = "bg-sky-500", height = "h-28", uni
       {points.map((p, i) => (
         <div key={p.label + i} className="flex min-w-0 flex-1 flex-col items-center justify-end gap-0.5" title={`${p.label}: ${p.value}${unit}`}>
           <div className={`w-full rounded-t ${color}`} style={{ height: `${p.value > 0 ? Math.max(4, (p.value / max) * 100) : 0}%` }} />
-          <span className={`text-[8px] text-stone-500 ${many && i % 5 !== 0 ? "invisible" : ""}`}>{p.label}</span>
+          <span className={`whitespace-nowrap text-[8px] text-stone-500 ${many && i % 5 !== 0 ? "invisible" : ""}`}>{p.label}</span>
         </div>
       ))}
     </div>

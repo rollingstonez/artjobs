@@ -1,5 +1,6 @@
 import Link from "next/link";
 import CollectionDashboard, { type DashboardItem } from "@/components/CollectionDashboard";
+import FeaturedPostings, { splitFeatured } from "@/components/FeaturedPostings";
 import PopupModal from "@/components/PopupModal";
 import NearMeBar from "@/components/NearMeBar";
 import PostingCard from "@/components/PostingCard";
@@ -65,9 +66,14 @@ export default async function HomePage() {
       applyEnd: p.applyEnd,
     }));
 
+  // 인증 기관 직접 공고는 맨 위 고정 자리에만 보이고, 아래 게시판별 목록에서는 뺀다.
+  const { featured } = splitFeatured(all);
+  const unpinned = (list: typeof all) => list.filter((p) => !featured.includes(p));
+
   return (
     <main className="mx-auto w-full max-w-5xl px-4 pb-16 md:px-6">
       {popups.length > 0 && <PopupModal popups={popups} />}
+      <FeaturedPostings postings={featured} near={location} savedIds={savedIds} loggedIn={loggedIn} className="pt-6" />
       <section className="grid items-start gap-8 py-12 md:grid-cols-2 md:gap-10 md:py-20">
         <div className="min-w-0">
           <p className="text-sm font-semibold text-stone-500">순수예술 구인구직</p>
@@ -151,7 +157,7 @@ export default async function HomePage() {
           </Link>
         </div>
         <div className="mt-3 grid gap-3 md:grid-cols-2">
-          {jobs.slice(0, 6).map((p) => (
+          {unpinned(jobs).slice(0, 6).map((p) => (
             <PostingCard key={p.id} posting={p} near={location} savedIds={savedIds} loggedIn={loggedIn} />
           ))}
         </div>
@@ -170,7 +176,7 @@ export default async function HomePage() {
           </Link>
         </div>
         <div className="mt-3 grid gap-3 md:grid-cols-2">
-          {auditions.slice(0, 4).map((p) => (
+          {unpinned(auditions).slice(0, 4).map((p) => (
             <PostingCard key={p.id} posting={p} near={location} savedIds={savedIds} loggedIn={loggedIn} />
           ))}
         </div>
@@ -190,7 +196,7 @@ export default async function HomePage() {
           갤러리 전시실·연습실·공연장을 기간을 정해 신청받는 대관 공모와 대관 지원사업입니다.
         </p>
         <div className="mt-3 grid gap-3 md:grid-cols-2">
-          {rentals.slice(0, 4).map((p) => (
+          {unpinned(rentals).slice(0, 4).map((p) => (
             <PostingCard key={p.id} posting={p} near={location} savedIds={savedIds} loggedIn={loggedIn} />
           ))}
         </div>

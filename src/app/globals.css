@@ -42,3 +42,28 @@ body {
     animation: none;
   }
 }
+
+/* 인증 기관 직접 공고의 상단 고정 카드 — 금빛 테두리에 빛이 천천히 흐른다(바로쌤 학교 직접 공고와 같은 모양).
+   src/components/PostingCard.tsx 의 featured 에서 쓴다. 움직임 줄이기 설정에서는 멈춘 금빛 테두리만 보인다. */
+.artjobs-featured-frame {
+  background: linear-gradient(115deg, #b7791f 0%, #f6d365 22%, #fff3c4 34%, #d69e2e 48%, #f6d365 70%, #b7791f 100%);
+  background-size: 250% 250%;
+  animation: artjobs-featured-flow 6s ease-in-out infinite;
+  box-shadow: 0 6px 22px -8px rgba(183, 121, 31, 0.55);
+}
+
+@keyframes artjobs-featured-flow {
+  0%,
+  100% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .artjobs-featured-frame {
+    animation: none;
+  }
+}

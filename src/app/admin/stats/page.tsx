@@ -83,7 +83,7 @@ export default async function AdminStatsPage({ searchParams }: PageProps<"/admin
 
       {/* 추이 */}
       {daily.error ? <ErrorNote message={daily.error} missing={daily.missing} /> : (
-        <div className="grid gap-4 lg:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
           <Card title="회원 가입 추이" sub={`최근 ${days}일 · 합계 ${sum("signup_artist") + sum("signup_org")}명`}>
             <StackedBars buckets={signupBuckets} series={[{ key: "artist", label: "예술가", color: "bg-stone-900" }, { key: "org", label: "기관", color: "bg-sky-500" }]} />
           </Card>
@@ -107,7 +107,7 @@ export default async function AdminStatsPage({ searchParams }: PageProps<"/admin
 
       {/* 구성 */}
       <Card title="회원 구성">
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div>
             <div className="flex items-center justify-between text-sm font-bold"><span>예술가</span><span>{a}명 ({roleTotal ? Math.round((a / roleTotal) * 100) : 0}%)</span></div>
             <div className="mt-1"><Bar percent={roleTotal ? (a / roleTotal) * 100 : 0} height="h-3" /></div>
@@ -125,14 +125,14 @@ export default async function AdminStatsPage({ searchParams }: PageProps<"/admin
       {pField.error ? <ErrorNote message={pField.error} missing={pField.missing} /> : (
         <>
           <h2 className="text-sm font-bold text-stone-700">모집중 공고 분포 (수집 + 기관 직접)</h2>
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <Card title="분야별"><BarList items={toList(pField.data, fieldLabel)} /></Card>
             <Card title="지역별"><BarList items={toList(pRegion.data.slice(0, 12), (k) => k)} tone="bg-sky-500" /></Card>
             <Card title="게시판별"><BarList items={toList(pBoard.data, boardLabel)} tone="bg-emerald-600" /></Card>
             <Card title="고용형태별"><BarList items={toList(pEmp.data, employmentLabel)} tone="bg-amber-500" /></Card>
           </div>
           <h2 className="text-sm font-bold text-stone-700">회원 분포</h2>
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <Card title="예술가 분야" action={<Link href="/admin/users?role=artist" className="text-xs text-stone-500 hover:underline">회원 →</Link>}><BarList items={toList(aField.data, fieldLabel)} unit="명" /></Card>
             <Card title="예술가 지역"><BarList items={toList(aRegion.data.slice(0, 12), (k) => k)} tone="bg-sky-500" unit="명" /></Card>
             <Card title="기관 유형" action={<Link href="/admin/users?role=organization" className="text-xs text-stone-500 hover:underline">회원 →</Link>}><BarList items={toList(oType.data, orgTypeLabel)} tone="bg-emerald-600" unit="곳" /></Card>

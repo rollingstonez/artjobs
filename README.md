@@ -153,6 +153,8 @@ python scripts/crawler/robots_check.py <base_url> <목록경로>   # 단건
 - **정지 계정**: 로그인은 되지만 회원 페이지는 `/suspended` 안내로 가고, DB 의 restrictive 정책이 메시지·대화·지원·공고·심사 쓰기를 막는다. 공고 보기는 계속 된다.
 - **보안**: 0004 의 "본인 수정" 정책은 칸을 안 가려서 자기 `is_admin`·`status`·`is_verified` 를 바꿀 수 있었다. 0007 의 트리거(`protect_profile_flags`·`protect_org_flags`)가 관리자가 아니면 막는다. **메시지 본문은 운영자도 읽지 않는다**(대화 모니터는 건수만 돌려주는 security definer 함수).
 - **인증 기관 뱃지** (0008): 기관이 인증되면 그 기관 공고 전체의 `org_verified` 가 트리거로 갱신되고, 카드·상세에 "✓ 인증" 이 붙는다. **활동 로그** `/admin/logs`: 인증·정지·운영자 지정·신고 처리·공고 마감/내림/복구·수집 공고 숨김·구직 글·소스 스위치·문의 처리·공지·알림 발송·파기가 `admin_logs` 에 남는다.
+- **기관 공고 조회수 0019** (`supabase/migrations/0019_posting_views.sql`, SQL Editor 에서 실행): 상세를 열면 `bump_posting_view` 로 센다(올린 기관·운영자 제외). 숫자는 올린 기관의 "내 공고"와 관리자 화면에서 보인다. 실행 전에는 0 으로 남는다.
+- **운영자 즉시 알림 0020** (`supabase/migrations/0020_admin_alerts.sql`, SQL Editor 에서 실행): 인증 서류 제출·기관 공고 게시 때 운영자 🔔 알림. 메일은 Vercel 환경변수 `RESEND_API_KEY` 가 있어야 나가고, 받는 주소는 `ADMIN_NOTIFY_EMAIL`(없으면 문의 이메일).
 - **방문·유입 통계 0011** (`supabase/migrations/0011_traffic.sql`, SQL Editor 에서 실행): 바로쌤의 방문 기록을 옮겼다. `/admin/traffic` 유입·방문.
   - 기록: 루트 레이아웃의 `VisitTracker` 가 브라우저 세션당 1회 `/api/track/visit` 를 부르고, 서버가 유입원(utm → 이전 페이지 도메인 → 직접)·기기·브라우저·봇을 판정해 `track_visit()`(security definer) 로 `visit_logs` 에 넣는다. **IP 는 저장하지 않고**, 봇은 표시만 해 통계에서 뺀다. 신규/재방문은 브라우저 표식(localStorage)으로 판정한다. `/admin` 방문은 세지 않는다. 앱은 service role 을 쓰지 않는다(함수로만 쓰기, 읽기는 운영자 RLS).
   - 가입 귀속(first-touch): 첫 방문 때 `aj_attr` 쿠키(90일)에 유입 정보를 남기고, 이메일 가입은 metadata → `handle_new_user`, 소셜 가입은 콜백 → `set_signup_attribution()` 으로 `profiles.signup_source / signup_device_type / signup_attribution` 에 넣는다(가입 10분 안, 비어 있을 때만).
